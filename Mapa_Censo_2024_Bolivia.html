@@ -52,7 +52,6 @@ body{background:var(--fondo);color:var(--tx);font-family:var(--f);font-size:13px
 #mapbox{position:fixed;inset:0}
 #map-wrap{position:absolute;inset:0}
 #map-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
-#pick{display:none}
 #fade{pointer-events:none;opacity:0}
 /* transiciones sutiles: entrada escalonada de tarjetas y KPIs */
 @keyframes cardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -114,7 +113,7 @@ body.dark .tbtog .ic-moon{display:none}body.dark .tbtog .ic-sun{display:block}
 #panel-ind{left:12px}#panel-det{right:12px;width:var(--panel-det-w);display:none}.grip-bar,.pk{display:none}
 .p-body{flex:1;overflow:auto;scrollbar-width:none;padding:13px 14px}.p-body::-webkit-scrollbar{display:none}
 .p-foot{padding:10px 14px;border-top:1px solid var(--linea-2);font-size:.56rem;color:var(--suave);font-weight:500;line-height:1.8;background:var(--foot-bg)}
-.p-foot a{color:var(--teal-dk);text-decoration:none;font-weight:700}.p-foot a:hover{text-decoration:underline}.p-foot .sep{color:var(--faint);margin:0 5px}
+.p-foot a{color:var(--teal-dk);text-decoration:none;font-weight:700}.p-foot a[href]:hover{text-decoration:underline}.p-foot .sep{color:var(--faint);margin:0 5px}
 .cat-bar{padding:11px 14px;border-bottom:1px solid var(--linea-2);position:relative}
 .p-kick{font-size:.55rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .kick-n{font-size:.94em;letter-spacing:0;text-transform:none;font-weight:600;color:var(--faint);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -274,7 +273,18 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 /* ── Descargar la lámina ─────────────────────────────────────────────────── */
 #regla{position:fixed;visibility:hidden;pointer-events:none;z-index:-1;
   top:70px;bottom:84px;left:calc(var(--panel-w) + 30px);right:calc(var(--panel-det-w) + 30px)}
-#lamina{position:fixed;z-index:9;left:calc(var(--panel-w) + 26px);top:74px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+/* ⛔ LA LÁMINA TAPABA PANDO (medido el 2026-11-26 con `elementFromPoint` sobre
+   todo el país). Vivía en la esquina de ARRIBA A LA IZQUIERDA del mapa, que es
+   justo donde Bolivia tiene tierra: a 1366×768 —la portátil más común— Cobija,
+   Ingavi y Santa Rosa quedaban 100 % debajo del botón y no se podían señalar ni
+   elegir; a 1280×720 eran cinco municipios, y en un teléfono de 360 px se
+   sumaban Riberalta y Guayaramerín (7,5 % del país tapado). Recién a 1920 px
+   dejaba de pisar el mapa.
+   La esquina que el país deja libre es la de ARRIBA A LA DERECHA (ahí está
+   Brasil), en cualquier proporción de pantalla: el borde noreste recién llega a
+   esa altura mucho más al oeste. Queda alineada con la botonera de zoom, que
+   ocupa la otra esquina libre (abajo a la derecha, Paraguay). */
+#lamina{position:fixed;z-index:9;right:calc(var(--panel-det-w) + 26px);top:74px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 #lamina:empty{display:none}
 .lam-mas{font-size:.58rem;font-weight:700;color:var(--teal-dk);text-decoration:none;background:var(--glass);
   border:1px solid var(--linea);padding:3px 8px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -343,11 +353,21 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 .cred a{color:var(--teal-dk);text-decoration:none;font-weight:700}.cred a:hover{text-decoration:underline}
 .cred .sep{color:var(--faint);margin:0 5px}
 
-#pop{position:fixed;pointer-events:none;z-index:20;opacity:0;transition:opacity .1s;background:var(--glass);
-  border:1px solid var(--linea);box-shadow:0 10px 30px #12203522;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:.55rem .7rem;min-width:11rem}
-#pop .pn{font-size:.8rem;font-weight:700;letter-spacing:-.01em}#pop .pd{font-size:.55rem;color:var(--suave);font-weight:500;margin-top:1px}
+/* ★ EL TOOLTIP SE MUEVE CON `transform`, NO CON `left`/`top` (2026-11-26). Anclado
+   en la esquina y desplazado, su ancho ya no depende de dónde esté. Con `left`
+   se frenaba a 200 px del borde derecho —un ancho supuesto— y una caja más
+   ancha que eso se angostaba para entrar: la del nombre más largo («Territorio
+   Indígena Multiétnico») mide 218 px. El tope de ancho es una red para rótulos
+   que lleguen a ser más largos que los de hoy. */
+#pop{position:fixed;left:0;top:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .1s;background:var(--glass);
+  border:1px solid var(--linea);box-shadow:0 10px 30px #12203522;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:.55rem .7rem;
+  min-width:11rem;max-width:min(19rem,calc(100vw - 16px))}
+#pop .pn{font-size:.8rem;font-weight:700;letter-spacing:-.01em;line-height:1.18}#pop .pd{font-size:.55rem;color:var(--suave);font-weight:500;margin-top:2px;line-height:1.3}
 #pop .pv{display:flex;align-items:baseline;gap:.35rem;margin-top:.38rem}#pop .pv b{font-size:1.02rem;font-weight:700;color:var(--teal-dk)}#pop .pv small{font-size:.54rem;color:var(--faint)}
-#pop .pr{font-size:.55rem;color:var(--suave);margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--linea-2);display:flex;justify-content:space-between}#pop .pr b{color:var(--tx);font-weight:700}
+/* `gap`: sin él los dos datos se tocaban cuando la caja quedaba en su ancho
+   mínimo («Puesto 84/343vs. país») */
+#pop .pr{font-size:.55rem;color:var(--suave);margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--linea-2);display:flex;justify-content:space-between;gap:.9rem}#pop .pr b{color:var(--tx);font-weight:700}
+#pop .pr span{white-space:nowrap}
 /* Antes habia aqui un @media(max-width:1280px) and (min-width:821px) que hacia
    #panel-det{display:none!important}: entre 821 y 1280px la ficha desaparecia y NO habia como verla
    (el bottom-sheet movil recien entra en 820). Peor, ese !important le ganaba al style.display="flex"
@@ -405,11 +425,14 @@ body.dark .ind.on .mini{opacity:1;filter:none}
   .termo{left:8px;right:8px;transform:none;width:auto;bottom:8px;padding:.45rem .7rem;transition:opacity .2s}
   body.sheet-open .termo{opacity:0;pointer-events:none}
   .tm-t{font-size:.66rem}.tm-t small{font-size:.52rem}.tm-st{display:none}.tm-side{font-size:.58rem}
-  .zc{right:8px;top:210px;bottom:auto;transition:none;background:var(--card-solid);z-index:12}
-  #lamina{left:8px;top:210px;max-width:calc(100vw - 66px)}
+  /* la lámina arriba a la derecha (la esquina sin tierra) y la botonera de zoom
+     debajo, en la misma columna. El corrimiento va en `rem` porque es el alto
+     del bloque de la lámina, que escala con la letra. */
+  .zc{right:8px;top:calc(210px + 4.45rem);bottom:auto;transition:none;background:var(--card-solid);z-index:12}
+  #lamina{right:8px;top:210px;max-width:calc(100vw - 16px)}
   .lam-link{padding:.42rem .6rem;background:var(--card-solid)}
   .lam-tx b{font-size:.64rem}.lam-tx em{font-size:.54rem}
-  body.sheet-open .zc{top:210px;bottom:auto}
+  body.sheet-open .zc{top:calc(210px + 4.45rem);bottom:auto}
   /* ── ficha municipal = bottom-sheet deslizable (peek / full) ── */
   /* altura = 74vh (JS la fija en px exactos) para que el detent "full" quepa ENTERO en pantalla:
      antes medía 88vh y bajaba 26vh -> la cola de la lista quedaba fuera de la pantalla y se cortaba */
@@ -446,7 +469,7 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 </style>
 </head>
 <body>
-<div id="mapbox"><div id="map-wrap"><canvas id="base"></canvas><canvas id="fade"></canvas><canvas id="over"></canvas><canvas id="pick"></canvas></div><div id="catch"></div></div>
+<div id="mapbox"><div id="map-wrap"><canvas id="base"></canvas><canvas id="fade"></canvas><canvas id="over"></canvas></div><div id="catch"></div></div>
 
 <div id="top">
   <div class="logo"><svg viewBox="0 0 200 200"><polygon points="100,10 155,35 191,84 173,142 130,183 69,185 26,143 10,84 45,35" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-linejoin="round"/><polygon points="122,33 156,65 171,110 145,150 102,169 56,156 35,114 36,66 75,39" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6" stroke-linejoin="round"/><polygon points="129,60 146,89 147,123 120,144 86,148 58,129 52,95 64,63 97,53" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5" stroke-linejoin="round"/></svg></div>
@@ -476,12 +499,17 @@ body.dark .ind.on .mini{opacity:1;filter:none}
          indicador de agua segura. Atajo: la tecla «/». -->
     <div class="busca-caja">
       <input id="busca" type="search" autocomplete="off" spellcheck="false"
-             placeholder="Buscar entre 215 indicadores…" aria-label="Buscar indicador">
+             placeholder="Buscar un indicador…" aria-label="Buscar indicador">
       <div class="busca-res" id="busca-res" hidden></div>
     </div>
   </div>
   <div class="p-body"><div class="p-sub" id="p-sub">elegí un indicador para verlo en el mapa</div><div class="lista" id="lista"></div></div>
-  <div class="p-foot">Una iniciativa de <a href="#">CCTD</a><span class="sep">·</span><a href="#">POPULI</a><span class="sep">·</span><a href="#">UPSA</a><br><a href="https://centro-de-estudios-populi.github.io/observatorio-ofpdt/" target="_blank" rel="noopener">Ir al portal del OFPDT ↗</a></div>
+  <!-- ⛔ `href="#"` NO ES UN ENLACE VACÍO EN ESTA PÁGINA: el estado vive en el hash,
+       así que hacer clic en un crédito sin dirección lo dejaba en «#» y el Atlas
+       soltaba el municipio señalado y el departamento en foco. Los que todavía no
+       tienen dirección van SIN `href` (se ven igual y no navegan); POPULI lleva
+       la misma que ya tiene en el Atlas Fiscal. Faltan las de CCTD y UPSA. -->
+  <div class="p-foot">Una iniciativa de <a>CCTD</a><span class="sep">·</span><a href="https://populi.org.bo" target="_blank" rel="noopener">POPULI</a><span class="sep">·</span><a>UPSA</a><br><a href="https://centro-de-estudios-populi.github.io/observatorio-ofpdt/" target="_blank" rel="noopener">Ir al portal del OFPDT ↗</a></div>
 </div>
 
 <div class="panel" id="panel-det">
@@ -509,8 +537,9 @@ body.dark .ind.on .mini{opacity:1;filter:none}
      eran dos mundos separados: acá se explora, allá está la lámina lista para
      imprimir y nadie sabía que existía. 134 de los 215 tienen la suya.
      VIVE SOBRE EL MAPA, no al pie del panel: ahí quedaría a un scroll entero de
-     distancia justo cuando el lector está mirando el mapa. Va del lado opuesto
-     a la botonera de zoom para no pelearse con ella. -->
+     distancia justo cuando el lector está mirando el mapa. Va en la esquina de
+     arriba a la derecha, la única de arriba donde el país no tiene tierra (ver
+     el CSS de `#lamina`): en la izquierda tapaba Pando. -->
 <!-- ★ LA REGLA. Marca el hueco donde el mapa PUEDE dibujarse, y lo declara el
      CSS —no una medición del DOM—, así que siempre coincide con dónde están los
      paneles de verdad.
@@ -565,13 +594,18 @@ const sgn=d=>(d>=0?"▲":"▼")+" "+fmt(Math.abs(d),"").trim();
 //    que se contradice sola. `sgn` para comparar contra otro lugar (lleva flecha),
 //    `fmtD` para un cambio en el tiempo (lleva signo).
 const fmtD=(v,u)=>v==null||isNaN(v)?"s/d":(v>0?"+":v<0?"−":"")+fmt(Math.abs(v),u);
-const dpr=Math.min(window.devicePixelRatio||1,2);
-const fitC=(cv,w,h,rf)=>{cv.width=w*dpr;cv.height=h*dpr;return cv.getContext("2d",rf?{willReadFrequently:true}:undefined);};
+// la densidad de píxeles se vuelve a leer en cada `layout()`: cambia con el zoom
+// del navegador (Ctrl +/−) y al pasar la ventana a otro monitor, y con el valor
+// del arranque el mapa quedaba borroso hasta recargar
+let dpr=Math.min(window.devicePixelRatio||1,2);
+const fitC=(cv,w,h)=>{cv.width=w*dpr;cv.height=h*dpr;return cv.getContext("2d");};
 
 // ── TEMA ── el CSS va por variables; el canvas no, así que sus colores viven acá
 const THEME={
   light:{world:"#e8e2d6",worldLine:"#d8d1c1",off:"#ece6da",lineOn:"rgba(11,17,24,.72)",lineOff:"rgba(11,17,24,.16)",
-    nd:"#dfe5ea",alpha:.7,miniLine:"rgba(15,22,30,.28)",miniBol:"rgba(12,20,28,.72)",hov:"rgba(0,18,25,.7)",sel:"#e0912a",
+    nd:"#dfe5ea",alpha:.7,miniLine:"rgba(15,22,30,.28)",miniBol:"rgba(12,20,28,.72)",hov:"rgba(0,18,25,.92)",sel:"#e0912a",
+    // el ribete: la línea ancha que va DEBAJO del contorno para despegarlo del mapa
+    hovRib:"rgba(255,254,251,.92)",selRib:"rgba(0,18,25,.82)",
     // el límite departamental es la MISMA tinta que el municipal, más gruesa: si
     // además cambiara de color competiría con la rampa por significar algo
     lineDpto:"rgba(6,12,18,.92)",velo:"rgba(242,239,232,.74)"},
@@ -579,7 +613,8 @@ const THEME={
   // contra los tonos claros de la rampa (arena, mint) y se pierde el corte limpio entre municipios.
   // Solo lo que se apoya sobre fondo oscuro (contorno país del minimapa, depto fuera de foco) va claro.
   dark:{world:"#132029",worldLine:"#1e2f39",off:"#182831",lineOn:"rgba(8,14,20,.78)",lineOff:"rgba(214,232,240,.13)",
-    nd:"#243440",alpha:.84,miniLine:"rgba(8,14,20,.6)",miniBol:"rgba(232,244,250,.58)",hov:"rgba(255,255,255,.9)",sel:"#f2ad3f",
+    nd:"#243440",alpha:.84,miniLine:"rgba(8,14,20,.6)",miniBol:"rgba(232,244,250,.58)",hov:"rgba(255,255,255,.95)",sel:"#f2ad3f",
+    hovRib:"rgba(4,9,14,.85)",selRib:"rgba(4,9,14,.9)",
     // misma regla que la línea municipal: OSCURA también en el tema oscuro,
     // porque se apoya sobre los tonos claros de la rampa, no sobre el fondo.
     lineDpto:"rgba(4,9,14,.95)",velo:"rgba(11,19,24,.76)"}};
@@ -858,6 +893,10 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     el.onclick=()=>{select(ind);escribirURL(true);};});}
   const TOT_IND=GRUPOS.reduce((a,g)=>a+g.indicadores.length,0);
   const TOT_12=GRUPOS.reduce((a,g)=>a+g.indicadores.filter(i=>i.s12).length,0);
+  // el total se CUENTA del catálogo: el buscador y el comparador lo llevaban
+  // escrito a mano («215») y quedaron atrás cuando el catálogo pasó a 216,
+  // mientras el rótulo de al lado, que sí lo cuenta, decía 216
+  {const b=document.getElementById("busca");if(b)b.placeholder=`Buscar entre ${TOT_IND} indicadores…`;}
   function updateHints(){const kn=document.getElementById("kick-n");
     if(kn)kn.textContent=ANIO==="2024"?`${GRUPOS.length} categorías · ${TOT_IND} indicadores`
                                       :`${GRUPOS.length} categorías · ${TOT_12} con serie 2012`;
@@ -891,9 +930,17 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     buildCards();renderCatDrop();updateHints();fadeSwap(drawBase);drawOver();termo();renderLamina();sel?renderMun(sel.properties.sigep):renderSummary();}
 
   const wrap=document.getElementById("map-wrap");
-  const base=document.getElementById("base"),fade=document.getElementById("fade"),over=document.getElementById("over"),pick=document.getElementById("pick"),catchEl=document.getElementById("catch"),regla=document.getElementById("regla");
-  let bctx,fctx,octx,pctx,proj,W,H,L,R,T,B,idx=new Map();
-  function setT(ctx){ctx.setTransform(dpr*zt.k,0,0,dpr*zt.k,dpr*zt.x,dpr*zt.y);}
+  const base=document.getElementById("base"),fade=document.getElementById("fade"),over=document.getElementById("over"),catchEl=document.getElementById("catch"),regla=document.getElementById("regla");
+  let bctx,fctx,octx,proj,W,H,L,R,T,B;
+  // ⚠️ SE DIBUJA EN LA TRANSFORMACIÓN YA RENDERIZADA (`zr`), NO EN LA DEL GESTO (`zt`).
+  //    Mientras dura un zoom los lienzos conservan la imagen de `zr` y es el CSS
+  //    (`cssZoom`) el que los lleva hasta `zt`. Si algo se redibuja a mitad del
+  //    gesto usando `zt` —el contorno del municipio bajo el cursor, el pincel del
+  //    histograma, un cambio de indicador con el teclado— la transformación se
+  //    aplica DOS veces y el trazo cae en otro lugar hasta que el gesto termina.
+  //    Con `zr` todo lo que se dibuja coincide siempre con lo que ya está pintado;
+  //    `render()` iguala `zr=zt` antes de repintar, así que en reposo son lo mismo.
+  function setT(ctx){ctx.setTransform(dpr*zr.k,0,0,dpr*zr.k,dpr*zr.x,dpr*zr.y);}
   // crossfade: congela el mapa actual en #fade, dibuja el nuevo debajo y desvanece el viejo
   function fadeSwap(fn){
     if(!fctx||reduceMo()){fn();return;}
@@ -912,16 +959,88 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     pathMundo=world.map(x=>new Path2D(g(x)));
     pathDepto=new Path2D(g(mallaDepto));
     pathPais=new Path2D(g(bolivia));}
+
+  // ════════════════════════════════════════════════════════════════════════
+  //  A QUIÉN SE SEÑALA: LA GEOMETRÍA, NO EL COLOR DE UN PÍXEL   (2026-11-26)
+  // ════════════════════════════════════════════════════════════════════════
+  // ⛔ EL TOOLTIP NOMBRABA A OTRO MUNICIPIO (Carlos: «en algunos navegadores»).
+  //    El municipio bajo el cursor se averiguaba pintando un lienzo oculto con un
+  //    color distinto por municipio y LEYENDO el píxel (`getImageData`). Esa
+  //    lectura es justo lo que varios navegadores alteran a propósito, para que
+  //    un sitio no pueda reconocer al visitante por cómo dibuja su lienzo: Brave
+  //    siempre, Firefox en ventana privada o en modo estricto, Safari con la
+  //    protección avanzada, y varias extensiones de privacidad. Mueven el último
+  //    bit de cada canal: no se ve, pero acá el color ERA el número de municipio.
+  //    Un bit en el azul es el vecino de la lista, uno en el verde son 256
+  //    puestos más allá, y uno en el rojo ya no es ninguno.
+  //    Medido con el Brave real sobre 5.011 puntos del país: acertaba el 21,7 %,
+  //    en el 63,9 % no salía nada y en el 14,9 % nombraba a un municipio AJENO
+  //    (sobre Santa Rosa, en Pando, decía «El Torno, Santa Cruz»).
+  //    Y sin ninguna protección también fallaba, en los límites: el relleno se
+  //    suaviza, el píxel del borde mezcla los dos colores y la mezcla ES otro
+  //    número. En Chrome, el 42 % de los puntos a menos de 1,5 px de un límite.
+  // ★ Ahora se le pregunta a la GEOMETRÍA: los mismos anillos ya proyectados con
+  //   los que se dibuja, una caja por municipio para descartar rápido, y la
+  //   prueba de punto-en-polígono. No se lee ningún lienzo, así que da lo mismo
+  //   en todos los navegadores, no depende de la densidad de píxeles ni del
+  //   suavizado, y vale también A MITAD de un zoom (usa la transformación del
+  //   gesto, `zt`, no la imagen que quedó pintada). De paso desaparece el cuarto
+  //   lienzo, que había que repintar entero después de cada zoom.
+  //   ⚠️ Los anillos se GRABAN del mismo `d3.geoPath` que dibuja, con un contexto
+  //      que sólo anota: así lo que se prueba es exactamente lo que se ve, con el
+  //      mismo remuestreo de la proyección.
+  let HIT=[];
+  function armarHit(){
+    const rec={a:null,rs:null,moveTo(x,y){this.rs.push(this.a=[x,y]);},
+      lineTo(x,y){this.a.push(x,y);},closePath(){},arc(){}};
+    const g=d3.geoPath(proj,rec);
+    HIT=F.map(f=>{rec.rs=[];g(f);
+      let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+      const rs=rec.rs.map(a=>{const t=Float64Array.from(a);
+        for(let i=0;i<t.length;i+=2){const x=t[i],y=t[i+1];
+          if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+        return t;});
+      return{x0,y0,x1,y1,rs};});}
+  // par-impar sobre TODOS los anillos del municipio: un enclave (un hueco) queda
+  // afuera solo, sin tener que distinguir anillos exteriores de interiores
+  function dentro(h,x,y){let c=false;
+    for(const t of h.rs)for(let i=0,j=t.length-2;i<t.length;j=i,i+=2){
+      const yi=t[i+1],yj=t[j+1];
+      if((yi>y)!==(yj>y)&&x<(t[j]-t[i])*(y-yi)/(yj-yi)+t[i])c=!c;}
+    return c;}
+  // distancia (al cuadrado) al borde más cercano: sólo para la holgura del dedo
+  function lejos2(h,x,y){let m=1/0;
+    for(const t of h.rs)for(let i=0,j=t.length-2;i<t.length;j=i,i+=2){
+      const ax=t[j],ay=t[j+1],dx=t[i]-ax,dy=t[i+1]-ay,l=dx*dx+dy*dy;
+      let u=l?((x-ax)*dx+(y-ay)*dy)/l:0;u=u<0?0:u>1?1:u;
+      const px=ax+u*dx-x,py=ay+u*dy-y,d=px*px+py*py;if(d<m)m=d;}
+    return m;}
+  // (cx,cy) en coordenadas de PANTALLA; `tol` = holgura en píxeles de pantalla.
+  // ⚠️ El rectángulo es el de `#catch`, que NUNCA lleva la transformación CSS del
+  //    zoom. El de `#map-wrap` sí la lleva mientras dura el gesto, y medir contra
+  //    él corría el punto justo cuando el mapa se estaba moviendo.
+  function featEn(cx,cy,tol){
+    const r=catchEl.getBoundingClientRect(),x=(cx-r.left-zt.x)/zt.k,y=(cy-r.top-zt.y)/zt.k;
+    // de atrás para adelante: si dos se pisaran, gana el que quedó dibujado encima
+    for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];
+      if(x<h.x0||x>h.x1||y<h.y0||y>h.y1)continue;
+      if(dentro(h,x,y))return F[i];}
+    if(!tol)return null;
+    const t=tol/zt.k;let best=null,bd=t*t;
+    for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];
+      if(x<h.x0-t||x>h.x1+t||y<h.y0-t||y>h.y1+t)continue;
+      const d=lejos2(h,x,y);if(d<bd){bd=d;best=F[i];}}
+    return best;}
   function drawBase(){const sc=scale(cur);bctx.setTransform(dpr,0,0,dpr,0,0);bctx.clearRect(0,0,W,H);setT(bctx);
-    bctx.fillStyle=TH.world;bctx.strokeStyle=TH.worldLine;bctx.lineWidth=.5/zt.k;
+    bctx.fillStyle=TH.world;bctx.strokeStyle=TH.worldLine;bctx.lineWidth=.5/zr.k;
     pathMundo.forEach(pa=>{bctx.fill(pa);bctx.stroke(pa);});
-    bctx.lineWidth=.45/zt.k;
+    bctx.lineWidth=.45/zr.k;
     F.forEach((f,j)=>{const s=f.properties.sigep,off=focusDept&&DATA[s].dpto!==focusDept,pa=pathMuni[j];
       bctx.globalAlpha=off?1:TH.alpha;bctx.fillStyle=off?TH.off:sc.color(valOf(s,cur));bctx.fill(pa);bctx.globalAlpha=1;
       bctx.strokeStyle=off?TH.lineOff:TH.lineOn;bctx.stroke(pa);});
     // la división departamental va ENCIMA de los rellenos, más gruesa que la
     // municipal (2,4×) — es la jerarquía la que se lee, no el color
-    bctx.lineWidth=1.08/zt.k;bctx.strokeStyle=TH.lineDpto;bctx.lineJoin="round";
+    bctx.lineWidth=1.08/zr.k;bctx.strokeStyle=TH.lineDpto;bctx.lineJoin="round";
     bctx.stroke(pathDepto);bctx.stroke(pathPais);
   }
 
@@ -932,8 +1051,6 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
   //    quedaba rotulado de un lado y mudo del otro, y el ojo leía esa asimetría
   //    como si en el altiplano no hubiera nada. El tooltip nombra CUALQUIERA de
   //    los 343, sin privilegiar a ninguno.
-  function drawPick(){pctx.setTransform(dpr,0,0,dpr,0,0);pctx.clearRect(0,0,W,H);setT(pctx);
-    F.forEach((f,i)=>{const c=i+1;pctx.fillStyle=`rgb(${(c>>16)&255},${(c>>8)&255},${c&255})`;pctx.fill(pathMuni[i]);});}
   // ★ EL PINCEL: el histograma y el mapa son el MISMO dato, así que tocar un
   //   tramo del reparto tiene que encender esos municipios en el mapa. Es lo que
   //   convierte al histograma de dibujo en instrumento — se barre la cola larga
@@ -951,10 +1068,20 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
       F.forEach((f,j)=>{if(!pincel.has(f.properties.sigep))velo.addPath(pathMuni[j]);});
       octx.fillStyle=TH.velo;octx.fill(velo);}
     const trazo=f=>{const i=_pos.get(f);return i===undefined?null:pathMuni[i];};
-    if(hov){const pa=trazo(hov);
-      if(pa){octx.lineWidth=1/zt.k;octx.strokeStyle=TH.hov;octx.stroke(pa);}}
-    if(sel){const pa=trazo(sel);
-      if(pa){octx.lineWidth=1.4/zt.k;octx.strokeStyle=TH.sel;octx.stroke(pa);}}}
+    // ★ EL CONTORNO VA CON RIBETE (2026-11-26). Una sola línea oscura de 1 px se
+    //   perdía entre los límites municipales, que son del mismo color: en el tema
+    //   claro casi no se distinguía QUÉ municipio estaba bajo el cursor, y eso es
+    //   la mitad de un tooltip (la otra mitad es que nombre al correcto). Y el
+    //   ámbar del señalado desaparecía sobre los tonos ámbar de la rampa.
+    //   Primero una línea ancha del tono contrario —el ribete— y encima la línea
+    //   fina: se lee sobre cualquier color del mapa, que es como lo resuelve la
+    //   cartografía impresa. El del cursor lleva ribete claro (oscuro en el tema
+    //   oscuro); el señalado, ribete de tinta en los dos temas.
+    const ribete=(pa,linea,borde,w)=>{octx.lineJoin="round";
+      octx.lineWidth=(w+2.3)/zr.k;octx.strokeStyle=borde;octx.stroke(pa);
+      octx.lineWidth=w/zr.k;octx.strokeStyle=linea;octx.stroke(pa);};
+    if(hov){const pa=trazo(hov);if(pa)ribete(pa,TH.hov,TH.hovRib,1.15);}
+    if(sel){const pa=trazo(sel);if(pa)ribete(pa,TH.sel,TH.selRib,1.7);}}
   // ⚠️ El trazo cacheado se busca por POSICIÓN —`F` y `pathMuni` van en el mismo
   //    orden—, pero si el rasgo no estuviera en el índice, un `|| 0` de descarte
   //    resaltaría el municipio 0 en vez de ninguno: dibujaría un borde sobre un
@@ -979,19 +1106,32 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     if(_rafPincel)return;
     _rafPincel=requestAnimationFrame(()=>{_rafPincel=0;drawOver();});}
   // el zoom repinta de cero: cortar cualquier crossfade en curso para no arrastrar una imagen vieja
-  function render(){zr=zt;wrap.style.transform="none";fade.style.transition="none";fade.style.opacity="0";drawBase();drawPick();drawOver();}
+  function render(){zr=zt;wrap.style.transform="none";fade.style.transition="none";fade.style.opacity="0";drawBase();drawOver();}
   function cssZoom(){const s=zt.k/zr.k;wrap.style.transformOrigin="0 0";wrap.style.transform="translate("+(zt.x-s*zr.x)+"px,"+(zt.y-s*zr.y)+"px) scale("+s+")";}
-  function layout(){sizeSheet();W=wrap.clientWidth;H=wrap.clientHeight;fitC(base,W,H);fitC(fade,W,H);fitC(over,W,H);fitC(pick,W,H,true);
-    bctx=base.getContext("2d");fctx=fade.getContext("2d");octx=over.getContext("2d");pctx=pick.getContext("2d",{willReadFrequently:true});
+  function layout(){sizeSheet();
+    // si la densidad cambió, los mini-mapas de las tarjetas quedaron dibujados con
+    // la anterior: se rehacen (es sólo rellenar trazos que ya están proyectados)
+    const d0=dpr;dpr=Math.min(window.devicePixelRatio||1,2);
+    if(dpr!==d0&&lista.children.length)buildCards();
+    W=wrap.clientWidth;H=wrap.clientHeight;fitC(base,W,H);fitC(fade,W,H);fitC(over,W,H);
+    bctx=base.getContext("2d");fctx=fade.getContext("2d");octx=over.getContext("2d");
     // el hueco sale de la REGLA, que es CSS: una sola fuente de verdad para
     // dónde terminan los paneles y dónde puede empezar el mapa
     const rg=regla.getBoundingClientRect(),mb=wrap.getBoundingClientRect();
     L=Math.max(0,rg.left-mb.left);R=Math.min(W,rg.right-mb.left);
     T=Math.max(0,rg.top-mb.top);B=Math.min(H,rg.bottom-mb.top);
     proj=d3.geoMercator().fitExtent([[L,T],[R,B]],geo);
-    armarPaths();idx.clear();F.forEach((f,i)=>idx.set(i+1,f));render();}
+    // el tooltip se vuelve a medir: cambió el tamaño de la ventana o de la letra
+    armarPaths();armarHit();_popKey=null;render();}
 
-  const zoom=d3.zoom().scaleExtent([1,12]).on("zoom",e=>{zt=e.transform;cssZoom();}).on("end",()=>render());
+  const zoom=d3.zoom().scaleExtent([1,12])
+    .on("zoom",e=>{zt=e.transform;cssZoom();
+      // la rueda y los saltos programados (botones, «Zoom a») mueven el mapa
+      // debajo de un cursor quieto: se vuelve a preguntar qué quedó debajo. El
+      // arrastre no: ahí el tooltip está escondido y vuelve al soltar.
+      const t=e.sourceEvent&&e.sourceEvent.type;
+      if(t!=="mousemove"&&t!=="touchmove")reSenalar();})
+    .on("end",()=>{render();reSenalar();});
   d3.select(catchEl).call(zoom);
   document.getElementById("z-in").onclick=()=>d3.select(catchEl).transition().duration(250).call(zoom.scaleBy,1.6);
   document.getElementById("z-out").onclick=()=>d3.select(catchEl).transition().duration(250).call(zoom.scaleBy,1/1.6);
@@ -1011,40 +1151,78 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     const t=d3.zoomIdentity.translate((L+R)/2,(T+B)/2).scale(k).translate(-cx,-cy);
     d3.select(catchEl).transition().duration(500).call(zoom.transform,t);}
 
-  const pop=document.getElementById("pop");
-  const pixel=e=>{const r=wrap.getBoundingClientRect();return pctx.getImageData(Math.round((e.clientX-r.left)*dpr),Math.round((e.clientY-r.top)*dpr),1,1).data;};
-  // picking robusto: muestrea un bloque y devuelve el municipio válido más cercano al toque (tolera bordes antialiaseados y municipios chicos)
-  function featAt(e){const r=wrap.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*dpr),y=Math.round((e.clientY-r.top)*dpr);
-    const rad=Math.round(7*dpr),x0=Math.max(0,x-rad),y0=Math.max(0,y-rad),x1=Math.min(pick.width-1,x+rad),y1=Math.min(pick.height-1,y+rad);
-    const bw=x1-x0+1,bh=y1-y0+1;if(bw<1||bh<1)return null;
-    const img=pctx.getImageData(x0,y0,bw,bh).data,cx=x-x0,cy=y-y0;let best=null,bd=1e18;
-    for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const o=(j*bw+i)<<2;if(img[o+3]===0)continue;const f=idx.get((img[o]<<16)+(img[o+1]<<8)+img[o+2]);if(!f)continue;const d=(i-cx)*(i-cx)+(j-cy)*(j-cy);if(d<bd){bd=d;best=f;}}
-    return best;}
-  catchEl.addEventListener("mousemove",e=>{if(innerWidth<=820){pop.style.opacity=0;return;}const px=pixel(e),f=idx.get((px[0]<<16)+(px[1]<<8)+px[2])||null;
+  // ── EL TOOLTIP DEL MAPA ───────────────────────────────────────────────────
+  const pop=document.getElementById("pop"),popN=pop.querySelector(".pn"),popD=pop.querySelector(".pd"),
+    popV=pop.querySelector(".pv b"),popU=pop.querySelector(".pv small"),popR=pop.querySelector(".pr");
+  let _pt=null,                     // dónde está el puntero sobre el mapa (null = no está encima)
+      _popKey=null,_popW=0,_popH=0; // qué dice la caja y cuánto mide
+  // El contenido se escribe SÓLO cuando cambia lo que hay que decir —otro
+  // municipio, otro indicador, otro censo—. Moverse dentro del mismo municipio no
+  // reescribe ni vuelve a medir nada: antes cada movimiento del ratón ordenaba
+  // los 343 valores para sacar el puesto.
+  function escribirPop(f){
+    const s=f.properties.sigep,key=s+"|"+cur.key+"|"+ANIO+"|"+(hay12?1:0);
+    if(key===_popKey)return;_popKey=key;
+    const d=DATA[s],u=uMode(cur),v=valOf(s,cur);
+    popN.textContent=d.nombre;
+    popD.textContent=d.dpto+" · "+cur.label;
+    popV.textContent=mudo(cur)?"s/d":fmtM(v,cur);
+    popU.textContent=mudo(cur)?"":u;
+    if(mudo(cur))
+      popR.innerHTML=`<span>Este indicador sólo existe en 2024</span>`;
+    else if(ANIO==="cambio")
+      // en el modo cambio la comparación útil no es contra los vecinos sino
+      // contra uno mismo: de dónde venía y dónde está
+      popR.innerHTML=`<span>2012 <b>${fmtY(v12(s,cur.key),cur)}</b></span>`
+        +`<span>2024 <b>${fmtY(v24(s,cur.key),cur)}</b></span>`;
+    else
+      // ⛔ ACÁ SEGUÍA EL CONTEO COMPARADO CONTRA LA SUMA DEL PAÍS, y en la
+      //    pantalla de entrada: «Población total · vs. país ▼ 11343749,0».
+      //    Ningún municipio supera la suma de los 343, así que era cierto y no
+      //    decía nada. `chip` ya sabe que de un conteo se informa QUÉ PORCIÓN
+      //    del país representa; es la función que usan la ficha y el asomo.
+      popR.innerHTML=`<span>Puesto <b>${puesto(s,cur)||"—"}</b>/343</span>`
+        +`<span>${chip(v,pais(cur,ANIO),cur,"país",2)}</span>`;
+    _popW=pop.offsetWidth;_popH=pop.offsetHeight;}
+  // A la derecha y abajo del cursor; si de ese lado no entra, pasa al otro. Antes
+  // se frenaba contra el borde con un ancho supuesto (200 px) y terminaba
+  // ENCIMA del cursor, tapando justo el municipio que se estaba señalando.
+  function ubicarPop(cx,cy){
+    const m=8,g=16,piso=isMob()?sheet.getBoundingClientRect().top:innerHeight;
+    let x=cx+g,y=cy+g;
+    if(x+_popW>innerWidth-m)x=cx-g-_popW;
+    if(y+_popH>piso-m)y=cy-g-_popH;
+    pop.style.transform="translate("+Math.round(Math.max(m,x))+"px,"+Math.round(Math.max(m,y))+"px)";}
+  // f = el municipio bajo el puntero, o null
+  function senalar(f,cx,cy){
     if(f!==hov){hov=f;drawOver();}
-    marcarTermo(f?f.properties.sigep:null);
-    if(!f)termoVuelve();
-    if(f){const s=f.properties.sigep,d=DATA[s],u=uMode(cur),v=valOf(s,cur);
-      pop.querySelector(".pn").textContent=d.nombre;
-      pop.querySelector(".pd").textContent=d.dpto+" · "+cur.label;
-      pop.querySelector(".pv b").textContent=mudo(cur)?"s/d":fmtM(v,cur);
-      pop.querySelector(".pv small").textContent=mudo(cur)?"":u;
-      if(mudo(cur))
-        pop.querySelector(".pr").innerHTML=`<span>Este indicador sólo existe en 2024</span>`;
-      else if(ANIO==="cambio")
-        // en el modo cambio la comparación útil no es contra los vecinos sino
-        // contra uno mismo: de dónde venía y dónde está
-        pop.querySelector(".pr").innerHTML=`<span>2012 <b>${fmtY(v12(s,cur.key),cur)}</b></span>`
-          +`<span>2024 <b>${fmtY(v24(s,cur.key),cur)}</b></span>`;
-      else{const p=pais(cur,ANIO);
-        pop.querySelector(".pr").innerHTML=`<span>Puesto <b>${puesto(s,cur)||"—"}</b>/343</span>`
-          +`<span>vs. país <b>${p==null||v==null?"—":sgn(v-p)}</b></span>`;}
-      pop.style.opacity=1;pop.style.left=Math.min(e.clientX+16,innerWidth-200)+"px";pop.style.top=Math.min(e.clientY+16,innerHeight-110)+"px";
-    }else pop.style.opacity=0;});
-  catchEl.addEventListener("mouseleave",()=>{hov=null;drawOver();pop.style.opacity=0;termoVuelve();});
+    termoVuelve();                  // el marcador de la leyenda: el del cursor, o el señalado
+    if(!f){pop.style.opacity=0;return;}
+    escribirPop(f);ubicarPop(cx,cy);pop.style.opacity=1;}
+  // El mapa se movió debajo de un cursor quieto, o cambió lo que se mira (otro
+  // indicador con el teclado, otro censo): se vuelve a preguntar. Sin esto el
+  // tooltip seguía mostrando el municipio o la cifra de un instante antes.
+  function reSenalar(){if(_pt)senalar(featEn(_pt[0],_pt[1],0),_pt[0],_pt[1]);}
+  // ★ EVENTOS DE PUNTERO, NO DE RATÓN. Un dedo no «pasa por encima»: el toque
+  //   elige (más abajo) y no deja un tooltip pegado, que es lo que pasaba en las
+  //   tabletas con los eventos de ratón que el navegador simula después de cada
+  //   toque. Y al revés: con ratón el tooltip ahora sale también en una ventana
+  //   angosta (media pantalla de una portátil), donde antes se apagaba por ancho.
+  catchEl.addEventListener("pointermove",e=>{
+    if(e.pointerType==="touch")return;
+    _pt=[e.clientX,e.clientY];
+    // con un botón apretado se está arrastrando el mapa: el tooltip estorba
+    if(e.buttons){pop.style.opacity=0;return;}
+    senalar(featEn(e.clientX,e.clientY,0),e.clientX,e.clientY);});
+  catchEl.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;_pt=null;senalar(null);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_popKey=null;});
   let _tapXY=null;
   catchEl.addEventListener("pointerdown",e=>{_tapXY=[e.clientX,e.clientY];});
-  catchEl.addEventListener("pointerup",e=>{if(!_tapXY)return;const mv=Math.hypot(e.clientX-_tapXY[0],e.clientY-_tapXY[1]);_tapXY=null;if(mv>8)return;const f=featAt(e);if(f){sel=f;drawOver();renderMun(f.properties.sigep);}else{sel=null;drawOver();renderSummary();}termoVuelve();escribirURL(true);});
+  catchEl.addEventListener("pointerup",e=>{if(!_tapXY)return;const mv=Math.hypot(e.clientX-_tapXY[0],e.clientY-_tapXY[1]);_tapXY=null;if(mv>8)return;
+    // con el ratón el clic elige EXACTAMENTE lo que el tooltip nombra; con el dedo
+    // se conserva la holgura de 7 px, que perdona el toque justo afuera del borde
+    const f=featEn(e.clientX,e.clientY,e.pointerType==="mouse"?0:7);
+    if(f){sel=f;drawOver();renderMun(f.properties.sigep);}else{sel=null;drawOver();renderSummary();}termoVuelve();escribirURL(true);});
 
   // ── EL MUNICIPIO, SITUADO EN LA RAMPA ─────────────────────────────────────
   // Une las dos mitades de la lectura que antes quedaban sueltas: el termómetro
@@ -1066,8 +1244,11 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     youEl.querySelector("span").textContent=DATA[sig].nombre+" · "+fmtM(v,cur);
     youEl.classList.add("on");}
   // al salir del mapa el marcador vuelve al municipio SEÑALADO, si lo hay: la
-  // selección es un estado y el hover es pasajero
-  const termoVuelve=()=>marcarTermo(sel?sel.properties.sigep:null);
+  // selección es un estado y el hover es pasajero. Pero mientras el cursor esté
+  // sobre un municipio manda ése: si no, cada repintado de la ficha (cambiar de
+  // indicador con el teclado) le devolvía el marcador a la selección aunque el
+  // tooltip siguiera hablando del municipio bajo el cursor.
+  const termoVuelve=()=>marcarTermo(hov?hov.properties.sigep:sel?sel.properties.sigep:null);
 
   // ── TOOLTIP DE LOS GRÁFICOS DEL PANEL ─────────────────────────────────────
   // Uno solo para el histograma y la dispersión: son dos lecturas del mismo dato
@@ -1099,7 +1280,10 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     if(mudo(cur)){
       bar.style.background=`repeating-linear-gradient(135deg,${TH.nd},${TH.nd} 5px,transparent 5px,transparent 10px)`;
       document.getElementById("tm-lo").innerHTML="";document.getElementById("tm-hi").innerHTML="";
-      document.getElementById("tm-st").innerHTML=`<b>Sólo 2024.</b> ${cur.w12||""}`;return;}
+      document.getElementById("tm-st").innerHTML=`<b>Sólo 2024.</b> ${cur.w12||""}`;
+      // el marcador del municipio señalado se retira (quedaba el del indicador
+      // anterior clavado sobre una barra que ya no mide nada) y el tooltip se pone al día
+      termoVuelve();reSenalar();return;}
     // La barra usa la MISMA rampa orientada que el mapa: en un indicador con dir:+1 el
     // degradado corre al revés, si no la leyenda diría lo contrario de lo que se ve.
     bar.style.background=`linear-gradient(to right,${d3.range(0,1.001,.04).map(t=>RAMP(cur)(t)).join(",")})`;
@@ -1116,8 +1300,10 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
       +(Math.abs(sc.pivReal-sc.piv)>1e-9?` <span style="opacity:.75">(escala centrada en ${f(sc.piv)})</span>`:""))
       +(sc.ref2!=null?` · ${sc.ref2Tipo} <b>${f(sc.ref2)}</b>`:"");
     document.getElementById("tm-st").innerHTML=`n <b>343</b> · mín <b>${f(sc.min)}</b> · ${pr} · máx <b>${f(sc.max)}</b>`;
-    // el marcador cuelga de la escala, así que se recoloca con ella
-    termoVuelve();}
+    // el marcador cuelga de la escala, así que se recoloca con ella — y si el
+    // cursor está sobre un municipio, el tooltip también: cambiar de indicador
+    // con el teclado dejaba a la vista la cifra del indicador ANTERIOR
+    termoVuelve();reSenalar();}
 
   // ════════════════════════════════════════════════════════════════════════
   //  EL REPARTO DE LOS 343, Y LO QUE EL DIBUJO NO PUEDE DECIR
@@ -1348,7 +1534,7 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
       html+=`<optgroup label="Los cruces que más se sostienen">`
         +rel.map(([i,r])=>`<option value="${i.key}"${indB&&indB.key===i.key?" selected":""}>`
           +`${i.label}  ·  ρ ${r>0?"+":"−"}${Math.abs(r).toFixed(2).replace(".",",")}</option>`).join("")
-        +`</optgroup><optgroup label="—"><option value="__todos">Ver los 215 indicadores…</option></optgroup>`;
+        +`</optgroup><optgroup label="—"><option value="__todos">Ver los ${TOT_IND} indicadores…</option></optgroup>`;
     }else{
       html+=GRUPOS.map(g=>`<optgroup label="${g.label}">`
         +g.indicadores.filter(i=>i.key!==cur.key)
@@ -1580,9 +1766,16 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
   // chip de comparación. Para un CONTEO se informa qué porción representa; para
   // el resto, la diferencia. ⚠️ En modo cambio siempre es diferencia: el valor ya
   // es un cambio y "el 27% del cambio del país" no querría decir nada.
+  // ⛔ UNA PORCIÓN SÓLO EXISTE SI EL TODO ES POSITIVO Y LA PARTE NO ES NEGATIVA
+  //    (2026-11-26). Dos de los seis conteos son SALDOS —el migratorio y la
+  //    población flotante—: tienen signo y los 343 suman CERO, porque el que se va
+  //    de un municipio llega a otro. Dividir por ese cero publicaba en la ficha
+  //    «del país -Infinity%» y «del depto -20,4%». De un saldo no hay porción que
+  //    informar: queda la raya, y el puesto entre los 343 sigue diciendo dónde está.
   const chip=(v,n,ind,que,dec)=>
     v==null||n==null||isNaN(v)||isNaN(n)?`vs. ${que} <b>—</b>`
-    :(esConteo(ind)&&ANIO!=="cambio"?`del ${que} <b>${pctTxt(v/n,dec)}</b>`
+    :(esConteo(ind)&&ANIO!=="cambio"
+      ?`del ${que} <b>${n>0&&v>=0?pctTxt(v/n,dec):"—"}</b>`
     :`vs. ${que} <b class="${cls(v-n)}">${sgn(v-n)}</b>`);
   const kpiHTML=(ind,i,v,c1,c2)=>
     `<div class="kpi ${ind.key===cur.key?'on':''}${mudo(ind)?' sin12':''}" data-k="${ind.key}" style="--d:${Math.min(i,14)*14}ms">`

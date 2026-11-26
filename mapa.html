@@ -52,7 +52,6 @@ body{background:var(--fondo);color:var(--tx);font-family:var(--f);font-size:13px
 #mapbox{position:fixed;inset:0}
 #map-wrap{position:absolute;inset:0}
 #map-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
-#pick{display:none}
 #fade{pointer-events:none;opacity:0}
 /* transiciones sutiles: entrada escalonada de tarjetas y KPIs */
 @keyframes cardIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
@@ -114,7 +113,7 @@ body.dark .tbtog .ic-moon{display:none}body.dark .tbtog .ic-sun{display:block}
 #panel-det,#panel-det>*{min-width:0}
 .p-body{flex:1;overflow:auto;scrollbar-width:none;padding:13px 14px}.p-body::-webkit-scrollbar{display:none}
 .p-foot{padding:10px 14px;border-top:1px solid var(--linea-2);font-size:.56rem;color:var(--suave);font-weight:500;line-height:1.8;background:var(--foot-bg)}
-.p-foot a{color:var(--teal-dk);text-decoration:none;font-weight:700}.p-foot a:hover{text-decoration:underline}.p-foot .sep{color:var(--faint);margin:0 5px}
+.p-foot a{color:var(--teal-dk);text-decoration:none;font-weight:700}.p-foot a[href]:hover{text-decoration:underline}.p-foot .sep{color:var(--faint);margin:0 5px}
 .cat-bar{padding:11px 14px;border-bottom:1px solid var(--linea-2);position:relative}
 .p-kick{font-size:.55rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .kick-n{font-size:.94em;letter-spacing:0;text-transform:none;font-weight:600;color:var(--faint);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -257,7 +256,11 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 /* ── La regla y el enlace a la lámina (del socioeconómico) ── */
 #regla{position:fixed;visibility:hidden;pointer-events:none;z-index:-1;
   top:70px;bottom:84px;left:calc(var(--panel-w) + 30px);right:calc(var(--panel-det-w) + 30px)}
-#lamina{position:fixed;z-index:9;left:calc(var(--panel-w) + 26px);top:74px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+/* ⛔ La lámina vivía arriba a la IZQUIERDA del mapa, justo donde Bolivia tiene tierra:
+   tapaba Pando (a 1366×768 Cobija quedaba 100 % debajo y no se podía señalar). La
+   esquina que el país deja libre es la de arriba a la DERECHA (Brasil), en cualquier
+   proporción de pantalla. Medido en el Atlas Socioeconómico, mismo motor (2026-11-26). */
+#lamina{position:fixed;z-index:9;right:calc(var(--panel-det-w) + 26px);top:74px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
 #lamina:empty{display:none}
 .lam-link{display:flex;align-items:center;gap:.55rem;padding:.5rem .72rem;text-decoration:none;color:var(--tx);background:var(--glass);
   -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--linea);box-shadow:var(--sh);
@@ -306,11 +309,17 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 .cred a{color:var(--teal-dk);text-decoration:none;font-weight:700}.cred a:hover{text-decoration:underline}
 .cred .sep{color:var(--faint);margin:0 5px}
 
-#pop{position:fixed;pointer-events:none;z-index:20;opacity:0;transition:opacity .1s;background:var(--glass);
-  border:1px solid var(--linea);box-shadow:0 10px 30px #12203522;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:.55rem .7rem;min-width:11rem}
-#pop .pn{font-size:.8rem;font-weight:700;letter-spacing:-.01em}#pop .pd{font-size:.55rem;color:var(--suave);font-weight:500;margin-top:1px}
+/* el tooltip se mueve con `transform`, no con `left`/`top`: anclado en la esquina y
+   desplazado, su ancho no depende de dónde esté (cerca del borde derecho el
+   navegador lo angostaba). El tope de ancho es para los nombres largos. */
+#pop{position:fixed;left:0;top:0;pointer-events:none;z-index:20;opacity:0;transition:opacity .1s;background:var(--glass);
+  border:1px solid var(--linea);box-shadow:0 10px 30px #12203522;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:.55rem .7rem;
+  min-width:11rem;max-width:min(19rem,calc(100vw - 16px))}
+#pop .pn{font-size:.8rem;font-weight:700;letter-spacing:-.01em;line-height:1.18}#pop .pd{font-size:.55rem;color:var(--suave);font-weight:500;margin-top:2px;line-height:1.3}
 #pop .pv{display:flex;align-items:baseline;gap:.35rem;margin-top:.38rem}#pop .pv b{font-size:1.02rem;font-weight:700;color:var(--teal-dk)}#pop .pv small{font-size:.54rem;color:var(--faint)}
-#pop .pr{font-size:.55rem;color:var(--suave);margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--linea-2);display:flex;justify-content:space-between}#pop .pr b{color:var(--tx);font-weight:700}
+/* `gap`: sin él los dos datos se tocaban con la caja en su ancho mínimo */
+#pop .pr{font-size:.55rem;color:var(--suave);margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--linea-2);display:flex;justify-content:space-between;gap:.9rem}#pop .pr b{color:var(--tx);font-weight:700}
+#pop .pr span{white-space:nowrap}
 /* Antes habia aqui un @media(max-width:1280px) and (min-width:821px) que hacia
    #panel-det{display:none!important}: entre 821 y 1280px la ficha desaparecia y NO habia como verla
    (el bottom-sheet movil recien entra en 820). Peor, ese !important le ganaba al style.display="flex"
@@ -344,14 +353,16 @@ body.dark .ind.on .mini{opacity:1;filter:none}
   /* mapa: SIEMPRE completo; la ficha flota por encima (no se re-renderiza) */
   #mapbox{inset:auto;top:202px;left:0;right:0;bottom:0}
   #regla{top:206px;bottom:calc(var(--peek) + 10px);left:6px;right:6px}
-  #lamina{left:8px;top:210px;max-width:calc(100vw - 66px)}
+  #lamina{right:8px;top:210px;max-width:calc(100vw - 16px)}
   .lam-link{padding:.42rem .6rem;background:var(--card-solid)}.lam-tx b{font-size:.64rem}.lam-tx em{font-size:.54rem}
   .termo{left:8px;right:8px;transform:none;width:auto;bottom:8px;padding:.5rem .75rem .95rem;transition:opacity .2s}
   body.sheet-open .termo{opacity:0;pointer-events:none}
   .tm-t{font-size:.7rem}.tm-t small{font-size:.54rem}.tm-st{display:none}.tm-side{font-size:.6rem}
   .tm-bar{height:10px}
-  .zc{right:8px;top:210px;bottom:auto;transition:none;background:var(--card-solid);z-index:12}
-  body.sheet-open .zc{top:210px;bottom:auto}
+  /* la lámina arriba a la derecha (la esquina sin tierra) y la botonera de zoom debajo,
+     en la misma columna; el corrimiento va en `rem` porque es el alto del bloque */
+  .zc{right:8px;top:calc(210px + 4.45rem);bottom:auto;transition:none;background:var(--card-solid);z-index:12}
+  body.sheet-open .zc{top:calc(210px + 4.45rem);bottom:auto}
   /* ── ficha municipal = bottom-sheet deslizable (peek / full) ── */
   /* altura = 74vh (JS la fija en px exactos) para que el detent "full" quepa ENTERO en pantalla:
      antes medía 88vh y bajaba 26vh -> la cola de la lista quedaba fuera de la pantalla y se cortaba */
@@ -381,7 +392,7 @@ body.dark .ind.on .mini{opacity:1;filter:none}
 </style>
 </head>
 <body>
-<div id="mapbox"><div id="map-wrap"><canvas id="base"></canvas><canvas id="fade"></canvas><canvas id="over"></canvas><canvas id="pick"></canvas></div><div id="catch"></div></div>
+<div id="mapbox"><div id="map-wrap"><canvas id="base"></canvas><canvas id="fade"></canvas><canvas id="over"></canvas></div><div id="catch"></div></div>
 
 <div id="top">
   <div class="logo"><svg viewBox="0 0 200 200"><polygon points="100,10 155,35 191,84 173,142 130,183 69,185 26,143 10,84 45,35" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="7" stroke-linejoin="round"/><polygon points="122,33 156,65 171,110 145,150 102,169 56,156 35,114 36,66 75,39" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="6" stroke-linejoin="round"/><polygon points="129,60 146,89 147,123 120,144 86,148 58,129 52,95 64,63 97,53" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5" stroke-linejoin="round"/></svg></div>
@@ -420,7 +431,10 @@ body.dark .ind.on .mini{opacity:1;filter:none}
     </div>
   </div>
   <div class="p-body"><div class="p-sub" id="p-sub">elegí un indicador para verlo en el mapa</div><div class="lista" id="lista"></div></div>
-  <div class="p-foot">Una iniciativa de <a href="#">CCTD</a><span class="sep">·</span><a href="https://populi.org.bo" target="_blank" rel="noopener">POPULI</a><span class="sep">·</span><a href="#">UPSA</a><br><a href="https://centro-de-estudios-populi.github.io/observatorio-ofpdt/" target="_blank" rel="noopener">Ir al portal del OFPDT ↗</a></div>
+  <!-- `href="#"` no es un enlace vacío acá: el estado vive en el hash, y un clic en un
+       crédito sin dirección soltaba el municipio y el departamento. Los que no tienen
+       dirección van SIN `href`. Faltan las de CCTD y UPSA. -->
+  <div class="p-foot">Una iniciativa de <a>CCTD</a><span class="sep">·</span><a href="https://populi.org.bo" target="_blank" rel="noopener">POPULI</a><span class="sep">·</span><a>UPSA</a><br><a href="https://centro-de-estudios-populi.github.io/observatorio-ofpdt/" target="_blank" rel="noopener">Ir al portal del OFPDT ↗</a></div>
 </div>
 
 <div class="panel" id="panel-det">
@@ -472,20 +486,25 @@ const fmtShort=(v,u)=>{if(v==null||isNaN(v))return"";
   if(u==="Bs/hab")return Math.abs(v)>=1000?(v/1000).toFixed(1).replace(".",",")+"k":String(Math.round(v));
   return(+v).toFixed(Math.abs(v)<10?1:0).replace(".",",");};
 const sgn=d=>(d>=0?"▲":"▼")+" "+fmt(Math.abs(d),"").trim();
-const dpr=Math.min(window.devicePixelRatio||1,2);
-const fitC=(cv,w,h,rf)=>{cv.width=w*dpr;cv.height=h*dpr;return cv.getContext("2d",rf?{willReadFrequently:true}:undefined);};
+// la densidad de píxeles se vuelve a leer en cada `layout()`: cambia con el zoom
+// del navegador (Ctrl +/−) y al pasar la ventana a otro monitor
+let dpr=Math.min(window.devicePixelRatio||1,2);
+const fitC=(cv,w,h)=>{cv.width=w*dpr;cv.height=h*dpr;return cv.getContext("2d");};
 
 // ── TEMA ── el CSS va por variables; el canvas no, así que sus colores viven acá
 const THEME={
   light:{world:"#e8e2d6",worldLine:"#d8d1c1",off:"#ece6da",lineOn:"rgba(11,17,24,.72)",lineOff:"rgba(11,17,24,.16)",
-    nd:"#dfe5ea",alpha:.7,miniLine:"rgba(15,22,30,.28)",miniBol:"rgba(12,20,28,.72)",hov:"rgba(0,18,25,.7)",sel:"#e0912a",
+    nd:"#dfe5ea",alpha:.7,miniLine:"rgba(15,22,30,.28)",miniBol:"rgba(12,20,28,.72)",hov:"rgba(0,18,25,.92)",sel:"#e0912a",
+    // el ribete: la línea ancha que va DEBAJO del contorno para despegarlo del mapa
+    hovRib:"rgba(255,254,251,.92)",selRib:"rgba(0,18,25,.82)",
     // el límite departamental es la MISMA tinta que el municipal, más gruesa
     lineDpto:"rgba(6,12,18,.92)",velo:"rgba(242,239,232,.74)"},
   // OJO: en oscuro la división municipal va OSCURA igual que en claro — una línea clara se difumina
   // contra los tonos claros de la rampa (arena, mint) y se pierde el corte limpio entre municipios.
   // Solo lo que se apoya sobre fondo oscuro (contorno país del minimapa, depto fuera de foco) va claro.
   dark:{world:"#132029",worldLine:"#1e2f39",off:"#182831",lineOn:"rgba(8,14,20,.78)",lineOff:"rgba(214,232,240,.13)",
-    nd:"#243440",alpha:.84,miniLine:"rgba(8,14,20,.6)",miniBol:"rgba(232,244,250,.58)",hov:"rgba(255,255,255,.9)",sel:"#f2ad3f",
+    nd:"#243440",alpha:.84,miniLine:"rgba(8,14,20,.6)",miniBol:"rgba(232,244,250,.58)",hov:"rgba(255,255,255,.95)",sel:"#f2ad3f",
+    hovRib:"rgba(4,9,14,.85)",selRib:"rgba(4,9,14,.9)",
     lineDpto:"rgba(4,9,14,.95)",velo:"rgba(11,19,24,.76)"}};
 let TH=THEME.light;
 const reduceMo=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -632,9 +651,13 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     buildCards();renderCatDrop();updateHints();fadeSwap(drawBase);drawOver();termo();renderLamina();sel?renderMun(sel.properties.sigep):renderSummary();}
 
   const wrap=document.getElementById("map-wrap");
-  const base=document.getElementById("base"),fade=document.getElementById("fade"),over=document.getElementById("over"),pick=document.getElementById("pick"),catchEl=document.getElementById("catch"),regla=document.getElementById("regla");
-  let bctx,fctx,octx,pctx,proj,W,H,L,R,T,B,idx=new Map();
-  function setT(ctx){ctx.setTransform(dpr*zt.k,0,0,dpr*zt.k,dpr*zt.x,dpr*zt.y);}
+  const base=document.getElementById("base"),fade=document.getElementById("fade"),over=document.getElementById("over"),catchEl=document.getElementById("catch"),regla=document.getElementById("regla");
+  let bctx,fctx,octx,proj,W,H,L,R,T,B;
+  // ⚠️ SE DIBUJA EN LA TRANSFORMACIÓN YA RENDERIZADA (`zr`), NO EN LA DEL GESTO (`zt`).
+  //    Mientras dura un zoom los lienzos conservan la imagen de `zr` y es el CSS el que
+  //    los lleva hasta `zt`. Redibujar a mitad del gesto con `zt` aplicaba la
+  //    transformación DOS veces y el contorno caía en otro lugar hasta terminar.
+  function setT(ctx){ctx.setTransform(dpr*zr.k,0,0,dpr*zr.k,dpr*zr.x,dpr*zr.y);}
   // crossfade: congela el mapa actual en #fade, dibuja el nuevo debajo y desvanece el viejo
   function fadeSwap(fn){
     if(!fctx||reduceMo()){fn();return;}
@@ -649,19 +672,71 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
   function armarPaths(){const g=d3.geoPath(proj);
     pathMuni=F.map(f=>new Path2D(g(f)));pathMundo=world.map(x=>new Path2D(g(x)));
     pathDepto=new Path2D(g(mallaDepto));pathPais=new Path2D(g(bolivia));}
+
+  // ════════════════════════════════════════════════════════════════════════
+  //  A QUIÉN SE SEÑALA: LA GEOMETRÍA, NO EL COLOR DE UN PÍXEL   (2026-11-26)
+  // ════════════════════════════════════════════════════════════════════════
+  // ⛔ El municipio bajo el cursor se averiguaba pintando un lienzo oculto con un
+  //    color por municipio y LEYENDO el píxel (`getImageData`). Esa lectura es la
+  //    que varios navegadores alteran a propósito para que no se reconozca al
+  //    visitante por su lienzo (Brave siempre; Firefox y Safari con sus
+  //    protecciones): mueven el último bit de cada canal, y acá el color ERA el
+  //    número de municipio. Medido en el Atlas Socioeconómico, que usa este mismo
+  //    motor: en Brave el tooltip acertaba el 21,7 % de las veces. Y sin ninguna
+  //    protección fallaba en los límites, donde el suavizado mezcla dos colores.
+  // ★ Ahora se le pregunta a la geometría: los mismos anillos ya proyectados con
+  //   los que se dibuja, una caja por municipio y la prueba de punto-en-polígono.
+  //   No se lee ningún lienzo: da lo mismo en todos los navegadores y vale también
+  //   a mitad de un zoom. Ver el comentario largo en Mapa_Censo_2024_Bolivia.html.
+  let HIT=[];
+  function armarHit(){
+    const rec={a:null,rs:null,moveTo(x,y){this.rs.push(this.a=[x,y]);},
+      lineTo(x,y){this.a.push(x,y);},closePath(){},arc(){}};
+    const g=d3.geoPath(proj,rec);
+    HIT=F.map(f=>{rec.rs=[];g(f);
+      let x0=1/0,y0=1/0,x1=-1/0,y1=-1/0;
+      const rs=rec.rs.map(a=>{const t=Float64Array.from(a);
+        for(let i=0;i<t.length;i+=2){const x=t[i],y=t[i+1];
+          if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+        return t;});
+      return{x0,y0,x1,y1,rs};});}
+  // par-impar sobre TODOS los anillos del municipio: un enclave queda afuera solo
+  function dentro(h,x,y){let c=false;
+    for(const t of h.rs)for(let i=0,j=t.length-2;i<t.length;j=i,i+=2){
+      const yi=t[i+1],yj=t[j+1];
+      if((yi>y)!==(yj>y)&&x<(t[j]-t[i])*(y-yi)/(yj-yi)+t[i])c=!c;}
+    return c;}
+  // distancia (al cuadrado) al borde más cercano: sólo para la holgura del dedo
+  function lejos2(h,x,y){let m=1/0;
+    for(const t of h.rs)for(let i=0,j=t.length-2;i<t.length;j=i,i+=2){
+      const ax=t[j],ay=t[j+1],dx=t[i]-ax,dy=t[i+1]-ay,l=dx*dx+dy*dy;
+      let u=l?((x-ax)*dx+(y-ay)*dy)/l:0;u=u<0?0:u>1?1:u;
+      const px=ax+u*dx-x,py=ay+u*dy-y,d=px*px+py*py;if(d<m)m=d;}
+    return m;}
+  // (cx,cy) en coordenadas de PANTALLA; `tol` = holgura en píxeles de pantalla.
+  // El rectángulo es el de `#catch`, que nunca lleva la transformación CSS del zoom.
+  function featEn(cx,cy,tol){
+    const r=catchEl.getBoundingClientRect(),x=(cx-r.left-zt.x)/zt.k,y=(cy-r.top-zt.y)/zt.k;
+    for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];
+      if(x<h.x0||x>h.x1||y<h.y0||y>h.y1)continue;
+      if(dentro(h,x,y))return F[i];}
+    if(!tol)return null;
+    const t=tol/zt.k;let best=null,bd=t*t;
+    for(let i=HIT.length-1;i>=0;i--){const h=HIT[i];
+      if(x<h.x0-t||x>h.x1+t||y<h.y0-t||y>h.y1+t)continue;
+      const d=lejos2(h,x,y);if(d<bd){bd=d;best=F[i];}}
+    return best;}
   function drawBase(){const sc=scale(cur);bctx.setTransform(dpr,0,0,dpr,0,0);bctx.clearRect(0,0,W,H);setT(bctx);
-    bctx.fillStyle=TH.world;bctx.strokeStyle=TH.worldLine;bctx.lineWidth=.5/zt.k;
+    bctx.fillStyle=TH.world;bctx.strokeStyle=TH.worldLine;bctx.lineWidth=.5/zr.k;
     pathMundo.forEach(pa=>{bctx.fill(pa);bctx.stroke(pa);});
-    bctx.lineWidth=.45/zt.k;
+    bctx.lineWidth=.45/zr.k;
     F.forEach((f,j)=>{const s=f.properties.sigep,off=focusDept&&DATA[s].dpto!==focusDept,pa=pathMuni[j];
       bctx.globalAlpha=off?1:TH.alpha;bctx.fillStyle=off?TH.off:sc.color(valOf(s,cur.key));bctx.fill(pa);bctx.globalAlpha=1;
       bctx.strokeStyle=off?TH.lineOff:TH.lineOn;bctx.stroke(pa);});
     // la división departamental va ENCIMA de los rellenos, más gruesa que la municipal,
     // y cierra contra la frontera (la malla sola deja abiertos los departamentos de borde)
-    bctx.lineWidth=1.08/zt.k;bctx.strokeStyle=TH.lineDpto;bctx.lineJoin="round";
+    bctx.lineWidth=1.08/zr.k;bctx.strokeStyle=TH.lineDpto;bctx.lineJoin="round";
     bctx.stroke(pathDepto);bctx.stroke(pathPais);}
-  function drawPick(){pctx.setTransform(dpr,0,0,dpr,0,0);pctx.clearRect(0,0,W,H);setT(pctx);
-    F.forEach((f,i)=>{const c=i+1;pctx.fillStyle=`rgb(${(c>>16)&255},${(c>>8)&255},${c&255})`;pctx.fill(pathMuni[i]);});}
   // el pincel del histograma: se OSCURECE el resto, no se pintan los elegidos
   let pincel=null;
   const _pos=new Map();F.forEach((f,i)=>_pos.set(f,i));
@@ -670,26 +745,43 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
       F.forEach((f,j)=>{if(!pincel.has(f.properties.sigep))velo.addPath(pathMuni[j]);});
       octx.fillStyle=TH.velo;octx.fill(velo);}
     const trazo=f=>{const i=_pos.get(f);return i===undefined?null:pathMuni[i];};
-    if(hov){const pa=trazo(hov);if(pa){octx.lineWidth=1/zt.k;octx.strokeStyle=TH.hov;octx.stroke(pa);}}
-    if(sel){const pa=trazo(sel);if(pa){octx.lineWidth=1.4/zt.k;octx.strokeStyle=TH.sel;octx.stroke(pa);}}}
+    // el contorno va con RIBETE: una línea ancha del tono contrario debajo y la fina
+    // encima. Una sola línea oscura de 1 px se perdía entre los límites municipales
+    // y no se distinguía qué municipio estaba bajo el cursor (ver el Socioeconómico).
+    const ribete=(pa,linea,borde,w)=>{octx.lineJoin="round";
+      octx.lineWidth=(w+2.3)/zr.k;octx.strokeStyle=borde;octx.stroke(pa);
+      octx.lineWidth=w/zr.k;octx.strokeStyle=linea;octx.stroke(pa);};
+    if(hov){const pa=trazo(hov);if(pa)ribete(pa,TH.hov,TH.hovRib,1.15);}
+    if(sel){const pa=trazo(sel);if(pa)ribete(pa,TH.sel,TH.selRib,1.7);}}
   let _rafPincel=0;
   function setPincel(s){const nuevo=s&&s.size?s:null;
     if(nuevo===pincel)return;
     if(nuevo&&pincel&&nuevo.size===pincel.size){let igual=true;for(const x of nuevo)if(!pincel.has(x)){igual=false;break;}if(igual)return;}
     pincel=nuevo;if(_rafPincel)return;_rafPincel=requestAnimationFrame(()=>{_rafPincel=0;drawOver();});}
   // el zoom repinta de cero: cortar cualquier crossfade en curso para no arrastrar una imagen vieja
-  function render(){zr=zt;wrap.style.transform="none";fade.style.transition="none";fade.style.opacity="0";drawBase();drawPick();drawOver();}
+  function render(){zr=zt;wrap.style.transform="none";fade.style.transition="none";fade.style.opacity="0";drawBase();drawOver();}
   function cssZoom(){const s=zt.k/zr.k;wrap.style.transformOrigin="0 0";wrap.style.transform="translate("+(zt.x-s*zr.x)+"px,"+(zt.y-s*zr.y)+"px) scale("+s+")";}
-  function layout(){sizeSheet();W=wrap.clientWidth;H=wrap.clientHeight;fitC(base,W,H);fitC(fade,W,H);fitC(over,W,H);fitC(pick,W,H,true);
-    bctx=base.getContext("2d");fctx=fade.getContext("2d");octx=over.getContext("2d");pctx=pick.getContext("2d",{willReadFrequently:true});
+  function layout(){sizeSheet();
+    // si la densidad cambió, los mini-mapas quedaron dibujados con la anterior: se rehacen
+    const d0=dpr;dpr=Math.min(window.devicePixelRatio||1,2);
+    if(dpr!==d0&&lista.children.length)buildCards();
+    W=wrap.clientWidth;H=wrap.clientHeight;fitC(base,W,H);fitC(fade,W,H);fitC(over,W,H);
+    bctx=base.getContext("2d");fctx=fade.getContext("2d");octx=over.getContext("2d");
     // el hueco sale de la REGLA (CSS): una sola fuente de verdad para dónde terminan los paneles.
     // ⛔ NUNCA medir #panel-det: arranca en display:none y devuelve un rect de ceros.
     const rg=regla.getBoundingClientRect(),mb=wrap.getBoundingClientRect();
     L=Math.max(0,rg.left-mb.left);R=Math.min(W,rg.right-mb.left);T=Math.max(0,rg.top-mb.top);B=Math.min(H,rg.bottom-mb.top);
     proj=d3.geoMercator().fitExtent([[L,T],[R,B]],geo);
-    armarPaths();idx.clear();F.forEach((f,i)=>idx.set(i+1,f));render();}
+    armarPaths();armarHit();_popKey=null;render();}
 
-  const zoom=d3.zoom().scaleExtent([1,12]).on("zoom",e=>{zt=e.transform;cssZoom();}).on("end",()=>render());
+  const zoom=d3.zoom().scaleExtent([1,12])
+    .on("zoom",e=>{zt=e.transform;cssZoom();
+      // la rueda y los saltos programados mueven el mapa debajo de un cursor quieto:
+      // se vuelve a preguntar qué quedó debajo. El arrastre no: ahí el tooltip está
+      // escondido y vuelve al soltar.
+      const t=e.sourceEvent&&e.sourceEvent.type;
+      if(t!=="mousemove"&&t!=="touchmove")reSenalar();})
+    .on("end",()=>{render();reSenalar();});
   d3.select(catchEl).call(zoom);
   document.getElementById("z-in").onclick=()=>d3.select(catchEl).transition().duration(250).call(zoom.scaleBy,1.6);
   document.getElementById("z-out").onclick=()=>d3.select(catchEl).transition().duration(250).call(zoom.scaleBy,1/1.6);
@@ -709,29 +801,56 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     const t=d3.zoomIdentity.translate((L+R)/2,(T+B)/2).scale(k).translate(-cx,-cy);
     d3.select(catchEl).transition().duration(500).call(zoom.transform,t);}
 
-  const pop=document.getElementById("pop");
-  const pixel=e=>{const r=wrap.getBoundingClientRect();return pctx.getImageData(Math.round((e.clientX-r.left)*dpr),Math.round((e.clientY-r.top)*dpr),1,1).data;};
-  // picking robusto: muestrea un bloque y devuelve el municipio válido más cercano al toque (tolera bordes antialiaseados y municipios chicos)
-  function featAt(e){const r=wrap.getBoundingClientRect(),x=Math.round((e.clientX-r.left)*dpr),y=Math.round((e.clientY-r.top)*dpr);
-    const rad=Math.round(7*dpr),x0=Math.max(0,x-rad),y0=Math.max(0,y-rad),x1=Math.min(pick.width-1,x+rad),y1=Math.min(pick.height-1,y+rad);
-    const bw=x1-x0+1,bh=y1-y0+1;if(bw<1||bh<1)return null;
-    const img=pctx.getImageData(x0,y0,bw,bh).data,cx=x-x0,cy=y-y0;let best=null,bd=1e18;
-    for(let j=0;j<bh;j++)for(let i=0;i<bw;i++){const o=(j*bw+i)<<2;if(img[o+3]===0)continue;const f=idx.get((img[o]<<16)+(img[o+1]<<8)+img[o+2]);if(!f)continue;const d=(i-cx)*(i-cx)+(j-cy)*(j-cy);if(d<bd){bd=d;best=f;}}
-    return best;}
-  catchEl.addEventListener("mousemove",e=>{if(innerWidth<=820){pop.style.opacity=0;return;}const px=pixel(e),f=idx.get((px[0]<<16)+(px[1]<<8)+px[2])||null;
+  // ── EL TOOLTIP DEL MAPA ───────────────────────────────────────────────────
+  const pop=document.getElementById("pop"),popN=pop.querySelector(".pn"),popD=pop.querySelector(".pd"),
+    popV=pop.querySelector(".pv b"),popU=pop.querySelector(".pv small"),popR=pop.querySelector(".pr");
+  let _pt=null,                     // dónde está el puntero sobre el mapa (null = no está encima)
+      _popKey=null,_popW=0,_popH=0; // qué dice la caja y cuánto mide
+  // el contenido se escribe SÓLO cuando cambia lo que hay que decir (otro municipio,
+  // otro indicador, otra gestión): moverse dentro del mismo municipio no reescribe nada
+  function escribirPop(f){
+    const sig=f.properties.sigep,key=sig+"|"+cur.key+"|"+yIdx;
+    if(key===_popKey)return;_popKey=key;
+    const d=DATA[sig],sc=scale(cur),v=d.s[cur.key][yIdx],rk=rankOf(sig);
+    popN.textContent=d.nombre;popD.textContent=d.dpto+" · "+cur.label+" · "+YEARS[yIdx];
+    popV.textContent=fmt(v,cur.unit);popU.textContent=v==null?"":cur.unit;
+    popR.innerHTML=`<span>${rk?`Puesto <b>${rk.pos}</b>/${rk.n}`:"Sin dato"}</span>`
+      +`<span>${v!=null&&sc.avg!=null?`vs. país <b>${sgn(v-sc.avg)}</b>`:""}</span>`;
+    _popW=pop.offsetWidth;_popH=pop.offsetHeight;}
+  // a la derecha y abajo del cursor; si de ese lado no entra, pasa al otro (antes
+  // se frenaba contra el borde y terminaba ENCIMA del cursor)
+  function ubicarPop(cx,cy){
+    const m=8,g=16,piso=isMob()?sheet.getBoundingClientRect().top:innerHeight;
+    let x=cx+g,y=cy+g;
+    if(x+_popW>innerWidth-m)x=cx-g-_popW;
+    if(y+_popH>piso-m)y=cy-g-_popH;
+    pop.style.transform="translate("+Math.round(Math.max(m,x))+"px,"+Math.round(Math.max(m,y))+"px)";}
+  // f = el municipio bajo el puntero, o null
+  function senalar(f,cx,cy){
     if(f!==hov){hov=f;drawOver();}
-    marcarTermo(f?f.properties.sigep:null);if(!f)termoVuelve();
-    if(f){const sig=f.properties.sigep,d=DATA[sig],sc=scale(cur),v=d.s[cur.key][yIdx],rk=rankOf(sig);
-      pop.querySelector(".pn").textContent=d.nombre;pop.querySelector(".pd").textContent=d.dpto+" · "+cur.label+" · "+YEARS[yIdx];
-      pop.querySelector(".pv b").textContent=fmt(v,cur.unit);pop.querySelector(".pv small").textContent=v==null?"":cur.unit;
-      pop.querySelector(".pr").innerHTML=`<span>${rk?`Puesto <b>${rk.pos}</b>/${rk.n}`:"Sin dato"}</span>`
-        +`<span>${v!=null&&sc.avg!=null?`vs. país <b>${sgn(v-sc.avg)}</b>`:""}</span>`;
-      pop.style.opacity=1;pop.style.left=Math.min(e.clientX+16,innerWidth-200)+"px";pop.style.top=Math.min(e.clientY+16,innerHeight-110)+"px";
-    }else pop.style.opacity=0;});
-  catchEl.addEventListener("mouseleave",()=>{hov=null;drawOver();pop.style.opacity=0;termoVuelve();});
+    termoVuelve();                  // el marcador de la leyenda: el del cursor, o el señalado
+    if(!f){pop.style.opacity=0;return;}
+    escribirPop(f);ubicarPop(cx,cy);pop.style.opacity=1;}
+  // el mapa se movió debajo de un cursor quieto, o cambió lo que se mira (otro
+  // indicador u otra gestión con el teclado): se vuelve a preguntar
+  function reSenalar(){if(_pt)senalar(featEn(_pt[0],_pt[1],0),_pt[0],_pt[1]);}
+  // eventos de PUNTERO, no de ratón: un dedo no «pasa por encima» (el toque elige y
+  // no deja un tooltip pegado en las tabletas), y con ratón el tooltip sale también
+  // en una ventana angosta
+  catchEl.addEventListener("pointermove",e=>{
+    if(e.pointerType==="touch")return;
+    _pt=[e.clientX,e.clientY];
+    if(e.buttons){pop.style.opacity=0;return;}      // arrastrando el mapa
+    senalar(featEn(e.clientX,e.clientY,0),e.clientX,e.clientY);});
+  catchEl.addEventListener("pointerleave",e=>{if(e.pointerType==="touch")return;_pt=null;senalar(null);});
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{_popKey=null;});
   let _tapXY=null;
   catchEl.addEventListener("pointerdown",e=>{_tapXY=[e.clientX,e.clientY];});
-  catchEl.addEventListener("pointerup",e=>{if(!_tapXY)return;const mv=Math.hypot(e.clientX-_tapXY[0],e.clientY-_tapXY[1]);_tapXY=null;if(mv>8)return;const f=featAt(e);if(f){sel=f;drawOver();renderMun(f.properties.sigep);}else{sel=null;drawOver();renderSummary();}termoVuelve();escribirURL(true);});
+  catchEl.addEventListener("pointerup",e=>{if(!_tapXY)return;const mv=Math.hypot(e.clientX-_tapXY[0],e.clientY-_tapXY[1]);_tapXY=null;if(mv>8)return;
+    // con el ratón el clic elige EXACTAMENTE lo que el tooltip nombra; con el dedo
+    // se conserva la holgura de 7 px, que perdona el toque justo afuera del borde
+    const f=featEn(e.clientX,e.clientY,e.pointerType==="mouse"?0:7);
+    if(f){sel=f;drawOver();renderMun(f.properties.sigep);}else{sel=null;drawOver();renderSummary();}termoVuelve();escribirURL(true);});
 
   // ── el municipio, situado en la rampa ──
   const youEl=document.getElementById("tm-you");
@@ -742,7 +861,8 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     const q=Math.min(1,Math.max(0,(v-sc.lo)/((sc.hi-sc.lo)||1)));
     youEl.style.left=(q*100).toFixed(2)+"%";youEl.classList.toggle("izq",q<.10);youEl.classList.toggle("der",q>.90);
     youEl.querySelector("span").textContent=DATA[sig].nombre+" · "+fmt(v,cur.unit);youEl.classList.add("on");}
-  const termoVuelve=()=>marcarTermo(sel?sel.properties.sigep:null);
+  // mientras el cursor esté sobre un municipio manda ése; si no, el señalado
+  const termoVuelve=()=>marcarTermo(hov?hov.properties.sigep:sel?sel.properties.sigep:null);
   // ── tooltip de los gráficos del panel ──
   const tipEl=document.getElementById("tip");
   function tip(ev,titulo,sub,filas){
@@ -765,7 +885,7 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     document.getElementById("tm-lo").innerHTML=`<span class="cap">≤ </span>${fmt(d0[0],cur.unit)}`;
     document.getElementById("tm-hi").innerHTML=`<span class="cap">≥ </span>${fmt(d0[d0.length-1],cur.unit)}`;
     const bar=document.getElementById("tm-bar");bar.querySelectorAll(".tm-mk,.tm-mkl").forEach(m=>m.remove());
-    if(sc.vacio){bar.style.background=TH.nd;document.getElementById("tm-st").innerHTML="<b>sin dato</b> en esta gestión";return;}
+    if(sc.vacio){bar.style.background=TH.nd;document.getElementById("tm-st").innerHTML="<b>sin dato</b> en esta gestión";termoVuelve();reSenalar();return;}
     // TODAS las escalas son divergentes, así que el centro SIEMPRE es un pivote real y
     // va marcado y rotulado. El rótulo tiene que decir QUÉ es ese centro, porque desde
     // el paso a ancla fija ya no es siempre la mediana:
@@ -781,7 +901,10 @@ Promise.all([fetch("municipios.topojson").then(r=>r.json()),fetch("sudamerica.to
     ml.textContent=cur.div?"cero":sc.pivTipo+" "+fmt(sc.pivReal,cur.unit)+(recortado?" (marca en "+fmt(sc.piv,cur.unit)+")":"");
     bar.appendChild(ml);
     document.getElementById("tm-st").innerHTML=`<b>${sc.n}</b> con dato · mín <b>${fmt(sc.min,cur.unit)}</b> · máx <b>${fmt(sc.max,cur.unit)}</b>`;
-    termoVuelve();}
+    // el marcador cuelga de la escala; y si el cursor está sobre un municipio, el
+    // tooltip también se pone al día (cambiar de indicador o de gestión con el
+    // teclado dejaba a la vista la cifra anterior)
+    termoVuelve();reSenalar();}
 
   // cambiar de indicador NO reconstruye la ficha (evita el parpadeo y conserva el scroll):
   // solo mueve el resalte, repinta el mapa con crossfade y actualiza el bloque peek
